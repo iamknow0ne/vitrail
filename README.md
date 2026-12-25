@@ -19,11 +19,16 @@ A falling-block roguelite set in a haunted stained-glass cathedral. Stack the gl
 
 On-screen buttons, screen shake and bright flashes can be switched in Settings.
 
+## Languages
+
+English and French. The game follows the browser's language on first launch, and Settings can change it at any time. To add a language, add a dictionary to `LANGS` in `i18n.js`.
+
 ## Code
 
 Plain HTML and JavaScript, with no build step. Needs a browser with WebGL 2.
 
 - `index.html`: page and styles
+- `i18n.js`: language handling and French text
 - `gfx.js`: WebGL 2 renderer and shaders
 - `audio.js`: synthesised music and effects
 - `data.js`: pieces, relics, vials, monsters, events

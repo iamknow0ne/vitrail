@@ -42,11 +42,11 @@ function spawn(F, given) {
 function topOut(F) {
   if (F.vig) { F.p = null; return endVigil(F, true); }
   const r = G.run; F.p = null; r.candles--; SND.hurt(); buzz([60, 40, 120]); shake(26); flash(.75, .05, .1, .55); GFX.wave(L.cx, L.cy, 1.8); G.hurt = 1;
-  if (r.candles <= 0) { const p = r.relics.findIndex(x => x.id === 'phoenix' && !x.off); if (p >= 0) { r.relics.splice(p, 1); r.candles = Math.min(2, r.maxC); callout('Phoenix', 'Two flames return', '#ffb52e'); } }
+  if (r.candles <= 0) { const p = r.relics.findIndex(x => x.id === 'phoenix' && !x.off); if (p >= 0) { r.relics.splice(p, 1); r.candles = Math.min(2, r.maxC); callout(tr('Phoenix'), tr('Two flames return'), '#ffb52e'); } }
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (F.b[y][x]) { shatter(F, x, y, .5); if (r.candles > 0) F.b[y][x] = null; }
   F.combo = -1; hud(true);
   if (r.candles <= 0) { F.st = 'lose'; F.ct = 1.7; F.cb = () => UI.over(false); SND.over(); return; }
-  if (!document.querySelector('.call')) callout('Overrun', `${r.candles} candle${r.candles > 1 ? 's' : ''} left`, '#ff5a6e'); wait(F, .9, () => spawn(F));
+  if (!document.querySelector('.call')) callout(tr('Overrun'), r.candles > 1 ? tr('{0} candles left', r.candles) : tr('1 candle left'), '#ff5a6e'); wait(F, .9, () => spawn(F));
 }
 const wait = (F, t, cb) => { F.st = 'clear'; F.ct = t; F.cb = cb; };
 // ---------- player actions ----------
@@ -73,7 +73,7 @@ function hold() {
 }
 function vigil() {
   const F = G.F, r = G.run; if (!F || G.paused || F.vig || !(F.st === 'play') || r.vig < 50) { SND.no(); return; }
-  F.vig = { t: r.vig * .13 * (has('eternal') ? 1.5 : 1), n: 0 }; F.vig.max = F.vig.t; r.vig = 0; SND.S.zone = true; SND.set(); SND.zone(); GFX.wave(L.cx, L.cy, 2, .8); flash(1, .95, .8, .5); buzz([20, 30, 60]); callout('Vigil', 'Time stops. Stack every line you can.', '#fff'); hud(true);
+  F.vig = { t: r.vig * .13 * (has('eternal') ? 1.5 : 1), n: 0 }; F.vig.max = F.vig.t; r.vig = 0; SND.S.zone = true; SND.set(); SND.zone(); GFX.wave(L.cx, L.cy, 2, .8); flash(1, .95, .8, .5); buzz([20, 30, 60]); callout(tr('Vigil'), tr('Time stops. Stack every line you can.'), '#fff'); hud(true);
 }
 function endVigil(F, re) {
   const n = F.vig.n; F.vig = null; SND.S.zone = false; SND.set(); hud(true); const rows = []; F.b.forEach((row, y) => row.every(c => c && c.z) && rows.push(y));
@@ -111,9 +111,9 @@ function lock(F) {
   if (has('hole') && F.placed % 10 === 0) { collapse(F); GFX.wave(L.cx, L.cy, 1.5); SND.hard(); }
   if (above && !full(F).length) return topOut(F);
   const rows = full(F), done = () => afterLock(F);
-  if (F.vig) { if (rows.length) { for (const y of rows.slice().reverse()) { const [row] = F.b.splice(y, 1); row.forEach(c => { c.z = 1; c.cu = 0; c.oy = 0; }); F.b.push(row); F.vig.n++; } F.vig.t = Math.min(F.vig.max, F.vig.t + .35 * rows.length); relink(F); SND.zoneTick(F.vig.n); GFX.wave(L.cx, L.y0 + L.bh, .8); flash(1, 1, .9, .16); callout(`${F.vig.n} line${F.vig.n > 1 ? 's' : ''}`, 'held in Vigil', '#fff'); hud(); } return F.hp <= 0 ? win(F) : spawn(F); }
+  if (F.vig) { if (rows.length) { for (const y of rows.slice().reverse()) { const [row] = F.b.splice(y, 1); row.forEach(c => { c.z = 1; c.cu = 0; c.oy = 0; }); F.b.push(row); F.vig.n++; } F.vig.t = Math.min(F.vig.max, F.vig.t + .35 * rows.length); relink(F); SND.zoneTick(F.vig.n); GFX.wave(L.cx, L.y0 + L.bh, .8); flash(1, 1, .9, .16); callout(F.vig.n > 1 ? tr('{0} lines', F.vig.n) : tr('1 line'), tr('held in Vigil'), '#fff'); hud(); } return F.hp <= 0 ? win(F) : spawn(F); }
   if (rows.length) return clearRows(F, rows, { sh: p.s, spin }, done);
-  if (spin) { callout('Spin', '', '#c98bff'); score(F, { n: 0, spin, sh: p.s, cells: [] }); }
+  if (spin) { callout(tr('Spin'), '', '#c98bff'); score(F, { n: 0, spin, sh: p.s, cells: [] }); }
   else if (F.combo >= 0) { if (has('office') && !F.grace) F.grace = 1; else { F.combo = -1; F.grace = 0; } }
   done();
 }
@@ -143,46 +143,46 @@ function score(F, c, at) {
   const r = G.run, lv = c.spin ? r.lv.t : c.n >= 4 ? r.lv[4] : r.lv[c.n] || 0; const base = c.spin ? [6, 40, 90, 140, 180][Math.min(4, c.n)] : PWR(c.n); const hard = c.n >= 4 || c.spin && c.n > 0;
   c.power = base * (1 + .6 * lv) + 2 * (c.extra || 0); c.mult = 1 + .5 * lv; c.x = 1; c.combo = Math.max(0, F.combo); c.stone = c.stone || 0; if (c.combo) c.mult += .5 * c.combo; c.b2b = hard && F.b2b; if (c.b2b) c.mult += 1; if (c.n) F.b2b = hard;
   const e = [0, 0, 0, 0, 0, 0, 0, 0, 0]; for (const k of c.cells) e[k.e]++;
-  if (e[1]) { let g = 0; for (let i = 0; i < e[1]; i++) if (Math.random() < .4) g++; if (g) { r.coins += g; SND.coin(); pop(`+${g} coin${g > 1 ? 's' : ''}`, L.x0 + L.bw / 2, L.y0 + L.bh * .55, '#ffc83d', 18); } } if (e[3]) c.mult += .5 * e[3]; if (e[4]) F.timer++; if (e[6]) c.x *= 1.12 ** e[6]; if (e[7]) r.vig = Math.min(100, r.vig + 5 * e[7]);
+  if (e[1]) { let g = 0; for (let i = 0; i < e[1]; i++) if (Math.random() < .4) g++; if (g) { r.coins += g; SND.coin(); pop(g > 1 ? tr('+{0} coins', g) : tr('+1 coin'), L.x0 + L.bw / 2, L.y0 + L.bh * .55, '#ffc83d', 18); } } if (e[3]) c.mult += .5 * e[3]; if (e[4]) F.timer++; if (e[6]) c.x *= 1.12 ** e[6]; if (e[7]) r.vig = Math.min(100, r.vig + 5 * e[7]);
   if (c.pc && c.n) { c.power += 100; c.x *= 2; } if (c.vig) { c.mult += .5 * c.vig; if (has('eternal')) c.x *= 1.6; } if (F.triple && c.n) { c.x *= 3; F.triple = 0; }
   const fired = []; for (const q of r.relics) { const d = REL[q.id]; if (!q.off && d.c && c.n + (c.spin ? 1 : 0) > 0 && d.c(c, F)) fired.push(q.id); }
   const dmg = Math.max(1, Math.round(c.power * c.mult * c.x)); if (c.n) { if (!c.vig) r.vig = Math.min(100, r.vig + c.n * 6 * (has('chalice') ? 1.5 : 1)); r.st.lines += c.n; if (hard) F.timer++; }
   r.st.dmg += dmg; r.st.best = Math.max(r.st.best, dmg);
-  const nm = (c.b2b ? 'Back-to-back ' : '') + (c.spin ? 'spin ' : '') + (c.vig ? `Vigil of ${c.n}` : ['', 'single', 'double', 'triple', 'quadruple', 'quintuple'][c.n] ?? `${c.n} lines`);
-  if (c.n) { callout(c.pc ? 'Immaculate' : nm.trim().replace(/^./, m => m.toUpperCase()), `<b>${fmt(c.power)}</b> × <i>${fmt(c.mult * c.x)}</i>`, c.n >= 4 ? '#ffd35c' : c.spin ? '#d39bff' : '#ffeccb', c.n >= 3 || c.vig || c.spin, c.combo > 0 ? `Combo ${c.combo + 1}` : ''); SND.clear(c.n, c.combo); }
+  const base1 = ['', 'single', 'double', 'triple', 'quadruple', 'quintuple'][c.n], cap = w => w[0].toUpperCase() + w.slice(1); let nm = c.vig ? tr('Vigil of {0}', c.n) : c.spin ? base1 ? tr('Spin ' + base1) : tr('Spin, {0} lines', c.n) : base1 ? tr(cap(base1)) : tr('{0} lines', c.n); if (c.b2b && !c.vig) nm = tr('Back-to-back {0}', LANG === 'en' ? lc1(nm) : nm);
+  if (c.n) { callout(c.pc ? tr('Immaculate') : nm, `<b>${fmt(c.power)}</b> × <i>${fmt(c.mult * c.x)}</i>`, c.n >= 4 ? '#ffd35c' : c.spin ? '#d39bff' : '#ffeccb', c.n >= 3 || c.vig || c.spin, c.combo > 0 ? tr('Combo {0}', c.combo + 1) : ''); SND.clear(c.n, c.combo); }
   fired.forEach((id, i) => setTimeout(() => { UI.ping(id); SND.tick(i); }, 60 + i * 55)); orbs(F, c, at || [L.cx, L.cy], dmg); hurtFoe(F, dmg, c.n, true); hud(true);
 }
-const fmt = v => v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e4 ? (v / 1e3).toFixed(1) + 'k' : v % 1 ? (v < 100 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v) + '') : v + '';
+const fmt = v => nf(v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e4 ? (v / 1e3).toFixed(1) + 'k' : v % 1 ? (v < 100 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v)) : v);
 function hurtFoe(F, d, tier, delayed) {
-  d = Math.round(d); if (F.hp <= 0) return; if (F.shield > 0) { const k = Math.min(F.shield, tier === 1 && F.def.rule && F.node.foe === 'choir' ? d / 2 : d); F.shield -= k; d = Math.round(d - k); if (F.shield < 1) { F.shield = 0; pop('Shield broken', L.ex, L.ey + 30, '#9fd8ff', 18); } }
-  F.hp -= d; if (has('exec') && F.hp > 0 && F.hp <= F.max * .12) { F.hp = 0; pop('Beheaded', L.ex, L.ey + 34, '#ff5a6e', 20); }
+  d = Math.round(d); if (F.hp <= 0) return; if (F.shield > 0) { const k = Math.min(F.shield, tier === 1 && F.def.rule && F.node.foe === 'choir' ? d / 2 : d); F.shield -= k; d = Math.round(d - k); if (F.shield < 1) { F.shield = 0; pop(tr('Shield broken'), L.ex, L.ey + 30, '#9fd8ff', 18); } }
+  F.hp -= d; if (has('exec') && F.hp > 0 && F.hp <= F.max * .12) { F.hp = 0; pop(tr('Beheaded'), L.ex, L.ey + 34, '#ff5a6e', 20); }
   setTimeout(() => { if (G.F !== F) return; F.foeHit = 1; F.foeR = rv(-.1, .1) * (1 + tier * .3); SND.hit(tier > 2); if (d > 0) pop(fmt(d), L.ex + rv(-26, 26), L.ey + rv(-8, 12), tier >= 4 ? '#ffd35c' : '#fff', Math.min(46, 20 + tier * 5 + Math.log10(d + 1) * 3)); for (let i = 0; i < 4 + tier * 4; i++) shard(L.ex + rv(-20, 20), L.ey + rv(-20, 20), rv(-220, 220), rv(-260, 60), COL[pickAny('ZOLTW')], rv(4, 11), rv(.5, .9)); if (tier >= 3) GFX.wave(L.ex, L.ey, .9); }, delayed ? 330 : 30);
-  if (F.node.foe === 'nihil') { const ph = F.hp < F.max * .33 ? 2 : F.hp < F.max * .66 ? 1 : 0; if (ph > F.phase && F.hp > 0) { F.phase = ph; F.dark = ph === 1 ? 1 : 0; SND.attack(); shake(24); GFX.wave(L.ex, L.ey, 2.2); callout(ph === 1 ? 'The light goes out' : 'The window turns', '', '#ff5a6e', 1); F.timer = Math.min(F.timer, 3); } }
+  if (F.node.foe === 'nihil') { const ph = F.hp < F.max * .33 ? 2 : F.hp < F.max * .66 ? 1 : 0; if (ph > F.phase && F.hp > 0) { F.phase = ph; F.dark = ph === 1 ? 1 : 0; SND.attack(); shake(24); GFX.wave(L.ex, L.ey, 2.2); callout(tr(ph === 1 ? 'The light goes out' : 'The window turns'), '', '#ff5a6e', 1); F.timer = Math.min(F.timer, 3); } }
 }
 const pickAny = s => s[Math.random() * s.length | 0];
 function afterLock(F) {
   if (F.hp <= 0) return win(F); for (const k in F.eff) if (F.eff[k] > 0) F.eff[k]--; if (!F.vig) F.timer--; hud();
   if (F.timer <= 0) { attack(F); return wait(F, .55, () => F.hp <= 0 ? win(F) : spawn(F)); } if (F.timer === 1) { SND.warn(); } spawn(F);
 }
-const INTENT = { stone: ['stone', v => `Raise ${v} stone row${v > 1 ? 's' : ''}`], curse: ['chain', v => `Bind ${v} cells`], fog: ['fog', v => `Fog for ${v} pieces`], swift: ['wing', v => `Fast fall for ${v} pieces`], hold: ['lock', v => `Seal your hold for ${v}`], junk: ['skull', () => 'Slip in a stone piece'], blind: ['eye', v => `Hide what comes next for ${v}`], quake: ['bolt', () => 'Shake the stack'], shield: ['shield', () => 'Raise a shield'], mirror: ['mirror', v => `Reverse controls for ${v}`], heal: ['heart', () => 'Mend itself'], flip: ['flip', () => 'Turn the window over'], steal: ['coin', () => 'Steal coins, silence a relic'] };
+const INTENT = { stone: ['stone', v => v > 1 ? tr('Raise {0} stone rows', v) : tr('Raise 1 stone row')], curse: ['chain', v => tr('Bind {0} cells', v)], fog: ['fog', v => tr('Fog for {0} pieces', v)], swift: ['wing', v => tr('Fast fall for {0} pieces', v)], hold: ['lock', v => tr('Seal your hold for {0}', v)], junk: ['skull', () => tr('Slip in a stone piece')], blind: ['eye', v => tr('Hide what comes next for {0}', v)], quake: ['bolt', () => tr('Shake the stack')], shield: ['shield', () => tr('Raise a shield')], mirror: ['mirror', v => tr('Reverse controls for {0}', v)], heal: ['heart', () => tr('Mend itself')], flip: ['flip', () => tr('Turn the window over')], steal: ['coin', () => tr('Steal coins, silence a relic')] };
 const intent = F => { const s = F.def.pat[F.pi % F.def.pat.length], m = s.match(/^([a-z]+)(\d*)$/); return [m[1], +m[2] || 1]; };
 function attack(F) {
   const [t, v0] = intent(F), r = G.run, b = F.b; let v = v0; const a = r.act; F.pi++; F.timer = F.cd - (F.node.t === 'boss' && F.phase ? 1 : 0); F.atk = 1; SND.attack(); shake(12); buzz([25, 30, 25]); GFX.wave(L.ex, L.ey, 1.3); GFX.fx.ab = .02;
   callout(INTENT[t][1](v), F.def.n, '#ff6b7c');
   for (let i = 0; i < 16; i++) { const k = xy(rv(0, 9), rv(HID, ROWS - 1)); add({ k: 3, x: L.ex, y: L.ey, tx: k[0], ty: k[1], w: 26, h: 26, c: [1, .1, .2], l: rv(.3, .55), al: .9, home: 1 }); }
   if (t === 'stone') { v += a >= 2 ? 1 : 0; if (has('net')) v--; if (v > 0) { raise(F, v); view.vy -= 160; if (b[HID - 2]?.some(c => c)) return topOutLater(F); } }
-  else if (t === 'curse') { if (has('salt')) pop('Salted', L.cx, L.cy, '#fff', 20); else { const s = []; b.forEach((row, y) => row.forEach((c, x) => c && !c.st && !c.cu && s.push(c))); shuffle(s).slice(0, v + a).forEach(c => c.cu = 1); } }
+  else if (t === 'curse') { if (has('salt')) pop(tr('Salted'), L.cx, L.cy, '#fff', 20); else { const s = []; b.forEach((row, y) => row.forEach((c, x) => c && !c.st && !c.cu && s.push(c))); shuffle(s).slice(0, v + a).forEach(c => c.cu = 1); } }
   else if (t === 'junk') F.q.splice(1, 0, { s: rnd() < .5 ? 'slab' : 'crag', e: 0 });
   else if (t === 'quake') { for (let y = HID; y < ROWS; y++) { const d = rint(3) - 1; if (d && b[y].some(c => c)) b[y] = b[y].map((_, x) => b[y][(x + d + COLS) % COLS]); } relink(F); shake(26); }
   else if (t === 'shield') F.shield += Math.round(F.max * .13); else if (t === 'heal') F.hp = Math.min(F.max, F.hp + Math.round(F.max * .08)); else if (t === 'flip') { F.flip ^= 1; }
-  else if (t === 'steal') { const k = Math.min(r.coins, 3 + a); r.coins -= k; const o = r.relics.filter(x => !x.off); if (o.length) { const q = pickOf(o); q.off = 1; pop(`${REL[q.id].n} silenced`, L.cx, L.cy, '#ff6b7c', 17); } }
+  else if (t === 'steal') { const k = Math.min(r.coins, 3 + a); r.coins -= k; const o = r.relics.filter(x => !x.off); if (o.length) { const q = pickOf(o); q.off = 1; pop(tr('{0} silenced', REL[q.id].n), L.cx, L.cy, '#ff6b7c', 17); } }
   else F.eff[t] = v + 1;
   if (has('spite')) { UI.ping('spite'); hurtFoe(F, 14 * actScale(a), 1); } hud(true);
 }
 const topOutLater = F => setTimeout(() => { if (G.F === F && F.st !== 'lose' && F.st !== 'win') topOut(F); }, 350);
 function win(F, c) {
   if (F.st === 'win') return; F.st = 'win'; F.hp = 0; F.p = null; F.ct = 1.9; const r = G.run; if (F.vig) { F.vig = null; SND.S.zone = false; SND.set(); }
-  if (c && (c.spin || c.n >= 3) && has('thorn') && r.candles < r.maxC) { r.candles++; pop('A candle relit', L.cx, L.cy, '#ffb52e', 20); }
+  if (c && (c.spin || c.n >= 3) && has('thorn') && r.candles < r.maxC) { r.candles++; pop(tr('A candle relit'), L.cx, L.cy, '#ffb52e', 20); }
   r.st.fights++; if (F.node.t !== 'fight') r.st.big++; if (F.node.t === 'boss') r.st.boss++; r.relics.forEach(x => delete x.off); G.meta.seen[F.node.foe] = (G.meta.seen[F.node.foe] || 0) + 1;
   setTimeout(() => { SND.die(); G.slow = .9; F.foeA = 0; shake(30); flash(1, .92, .8, .7); GFX.wave(L.ex, L.ey, 2.6, 1.2); buzz([40, 30, 40, 30, 120]); const N = 9, s = L.es / N; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) for (let t = 0; t < 2; t++) { const dx = x - 4, dy = y - 4; add({ k: 8, x: L.ex + dx * s, y: L.ey + dy * s, w: s, h: s, a: 0, va: rv(-9, 9), vx: dx * rv(20, 80) + rv(-50, 50), vy: dy * rv(20, 60) - rv(40, 260), g: 620, c: [1, 1, 1], l: rv(1.1, 1.8), al: 1, par: t, sd: y * N + x }); } for (let i = 0; i < 26; i++) add({ k: 9, x: L.ex, y: L.ey, w: rv(120, 460), h: rv(5, 18), a: rv(0, TAU), c: [1, .85, .55], l: rv(.4, .9), al: .8 }); for (let y = HID; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (F.b[y][x]) { const Y = y, X = x; setTimeout(() => { if (F.b[Y][X]) { shatter(F, X, Y, .7); F.b[Y][X] = null; } }, 350 + (ROWS - y) * 32 + x * 8); } }, 420);
   F.cb = () => UI.reward(F); hud(true);
