@@ -1,0 +1,33 @@
+name: Keep arcade saves and installation
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: arcade-web-integration
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'iamknow0ne/vitrail' && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: /.github/arcade/
+          sparse-checkout-cone-mode: false
+      - name: Restore missing mobile and Cloud files on the latest published branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_SOURCE: main
+          SITE_ROOT: ''
+        run: python3 .github/arcade/protect.py
